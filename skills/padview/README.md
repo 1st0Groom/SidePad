@@ -25,13 +25,16 @@ PadView는 **iPad 화면을 Windows PC의 ChatGPT Work 대화 옆에 실시간�
 
 ## 시작하기
 
-**처음 한 번** Windows PC에서 아래 한 줄을 ChatGPT Work에 보내세요.
+처음이라면 아래 링크와 질문을 함께 복사해서 **ChatGPT Work**에 보내세요.
 
 ```text
-https://github.com/1st0Groom/PadView/tree/main/skills/padview 이 스킬 설치하고 패드뷰 켜줘.
+https://github.com/1st0Groom/PadView/tree/main/skills/padview
+이거 쓸 건데 어떻게 써?
 ```
 
-iPad 제어 센터에서 **화면 미러링 → PadView**를 선택하세요. 암호를 요청하면 오른쪽 탭의 네 자리 숫자를 입력합니다. 다음부터는 **“패드뷰 켜줘”**라고 요청하세요.
+ChatGPT의 안내에 따라 처음 한 번만 설정하세요. PC 오른쪽에 PadView가 열리면 iPad에서 **제어 센터 → 화면 미러링 → PadView**를 선택하세요. 암호를 물어보면 PC에 뜬 네 자리 숫자를 입력하면 돼요.
+
+화면이 보이면 **“필기 확인해 봐”**라고 물어보세요. 다음부터는 **“패드뷰 켜줘”**라고 한 뒤 iPad에서 미러링만 다시 연결하면 됩니다.
 
 Windows 10/11 x64, 로컬 스킬과 명령 실행 및 내장 브라우저를 지원하는 ChatGPT Work가 필요합니다. PC와 iPad는 같은 공유기에 연결하세요. iPad 앱 설치나 별도 API 키는 필요 없습니다.
 

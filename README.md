@@ -61,19 +61,23 @@ Goodnotes에 문제와 풀이를 함께 띄워 두세요. 먼저 힌트만 받�
 
 ## 시작하기
 
-Windows 10/11 x64 PC와 iPad를 같은 공유기에 연결하세요. PC에서는 로컬 스킬과 명령 실행, 내장 브라우저를 지원하는 **ChatGPT Work**가 필요합니다. iPad에서는 기본 화면 미러링을 사용합니다.
-
-**1. 처음 한 번, 아래 한 줄을 ChatGPT Work에 보내세요.**
+처음이라면 아래 링크와 질문을 함께 복사해서 **ChatGPT Work**에 보내세요.
 
 ```text
-https://github.com/1st0Groom/PadView/tree/main/skills/padview 이 스킬 설치하고 패드뷰 켜줘.
+https://github.com/1st0Groom/PadView/tree/main/skills/padview
+이거 쓸 건데 어떻게 써?
 ```
 
-**2. iPad 제어 센터에서 화면 미러링 → PadView를 선택하세요.** 암호를 요청하면 PC 오른쪽에 표시된 네 자리 숫자를 iPad에 입력하세요.
+ChatGPT의 안내에 따라 처음 한 번만 설정하세요. PC 오른쪽에 PadView가 열리면 iPad에서 **제어 센터 → 화면 미러링 → PadView**를 선택하세요. 암호를 물어보면 PC에 뜬 네 자리 숫자를 입력하면 돼요.
 
-**3. 원하는 앱을 열고 질문하세요.** 오른쪽에 iPad 화면이 보이면 왼쪽 대화에서 “필기 확인해봐”로 시작해 보세요.
+화면이 보이면 **“필기 확인해 봐”**라고 물어보세요. 다음부터는 **“패드뷰 켜줘”**라고 한 뒤 iPad에서 미러링만 다시 연결하면 됩니다.
 
-다음부터는 **“패드뷰 켜줘”** 한마디로 PC에서 수신기를 열 수 있어요. iPad에서는 화면 미러링을 다시 선택해 주세요.
+<details>
+<summary>사용 환경</summary>
+
+Windows 10/11 x64 PC와 iPad를 같은 공유기에 연결하세요. PC에서는 로컬 스킬과 명령 실행, 내장 브라우저를 지원하는 ChatGPT Work가 필요합니다. iPad에 따로 설치할 앱은 없습니다.
+
+</details>
 
 ## 자주 묻는 질문
 
