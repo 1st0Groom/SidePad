@@ -1,0 +1,17 @@
+# Keep private runtime data and generated files out of source releases.
+*.key
+*.log
+*.pdb
+*.exe
+*.dll
+*.zip
+*.conda
+*.pyc
+receiver.json
+__pycache__/
+standalone/
+portable/generated/
+packages/
+deps/
+out/
+build/
