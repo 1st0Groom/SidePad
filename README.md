@@ -10,7 +10,7 @@
 
 ![왼쪽 ChatGPT의 기댓값 문제와 오른쪽 PadView에 보이는 iPad 계산기와 Goodnotes 손풀이](docs/padview-study.png)
 
-*실제 스크린샷을 바탕으로 재구성한 사용 예시*
+*왼쪽은 ChatGPT가 낸 기댓값 문제, 오른쪽은 PadView로 띄운 iPad 계산기와 Goodnotes 풀이입니다.*
 
 **“기댓값이 1,550원으로 나왔어. 내가 확률을 제대로 곱했는지 봐줘.”**
 
