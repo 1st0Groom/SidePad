@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="426" viewBox="0 0 1120 426" role="img" aria-labelledby="title desc">
+  <title id="title">PadView 사용 예시</title>
+  <desc id="desc">왼쪽 ChatGPT 대화에서 정답 대신 힌트를 요청하고, 오른쪽 iPad 화면에서 이차식의 전개 과정을 확인하는 예시입니다.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#0d1b31"/><stop offset="1" stop-color="#1c4c53"/>
+    </linearGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.2" fill="#cad6e4"/>
+    </pattern>
+    <g id="x"><path d="M1 2Q6 -2 10 7T21 18M22 1L0 20"/></g>
+    <g id="sq"><path d="M0 3Q7 -4 10 1Q13 5 0 14L12 13"/></g>
+    <g id="plus"><path d="M0 9L22 8M12 -2L10 20"/></g>
+    <g id="two"><path d="M0 1Q14 -13 20 -4T-1 21L22 20"/></g>
+    <g id="eq"><path d="M0 5L23 4M0 15L23 14"/></g>
+  </defs>
+  <rect width="1120" height="426" rx="24" fill="url(#bg)"/>
+  <g font-family="Segoe UI, Apple SD Gothic Neo, Malgun Gothic, sans-serif">
+    <g transform="translate(44 32)" fill="none" stroke="#88ead1" stroke-width="3.3">
+      <rect width="29" height="21" rx="4"/><rect x="11" y="9" width="29" height="21" rx="4" fill="#11263a"/>
+    </g>
+    <text x="99" y="58" font-size="31" font-weight="700" fill="#fff">PadView</text>
+    <text x="1074" y="54" text-anchor="end" font-size="16" letter-spacing="2" fill="#b5e4d9">iPad  +  ChatGPT Work</text>
+    <rect x="42" y="90" width="1036" height="300" rx="17" fill="#0b1b2b" opacity=".32"/>
+    <rect x="42" y="84" width="1036" height="300" rx="17" fill="#fff"/>
+    <path d="M555 84V384" stroke="#d6dfe9" stroke-width="2"/>
+    <text x="72" y="127" font-size="21" font-weight="600" fill="#18283b">ChatGPT</text>
+    <rect x="149" y="150" width="375" height="56" rx="22" fill="#edf2f7"/>
+    <text x="336" y="185" text-anchor="middle" fill="#172839" font-size="20">답 말고, 어디서 틀렸는지만 알려줘.</text>
+    <path d="M73 246h21" stroke="#16947a" stroke-width="4" stroke-linecap="round"/>
+    <g fill="#152d42" font-size="21">
+      <text x="73" y="285">두 번째 줄에서 가운데 항이 빠졌어요.</text>
+      <text x="73" y="324">두 괄호를 하나씩 곱해 볼까요?</text>
+    </g>
+    <rect x="567" y="96" width="499" height="276" rx="11" fill="#fafaf6"/>
+    <rect x="567" y="96" width="499" height="276" rx="11" fill="url(#dots)"/>
+    <g transform="translate(600 135)" fill="#325e9e" font-size="19" font-weight="600">
+      <text>01</text><path d="M-3 7L26 6" stroke="#507abb" stroke-width="2"/>
+    </g>
+    <g transform="translate(682 162) rotate(-2)" stroke="#193557" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 -15Q-19 7 -2 31"/><use href="#x" x="13"/><use href="#plus" x="54"/><use href="#two" x="96"/><path d="M129 -15Q143 7 125 32"/><use href="#sq" x="144" y="-23"/>
+      <g transform="translate(-48 73)">
+        <path d="M47 14Q112 10 176 15" stroke="#ffe59a" stroke-width="29" opacity=".85"/>
+        <use href="#eq"/><use href="#x" x="46"/><use href="#sq" x="73" y="-15"/><use href="#plus" x="107"/><path d="M168 -9L147 12L177 10M169 0L165 22"/>
+        <path d="M195 -4Q208 -18 218 -8Q228 1 209 8L207 13M206 23L206 24" stroke="#ce6254"/>
+      </g>
+      <g transform="translate(-48 141)" stroke="#2b65b6">
+        <use href="#eq"/><path d="M47 -12Q30 8 44 30"/><use href="#x" x="56"/><use href="#plus" x="87"/><use href="#two" x="120"/><path d="M151 -12Q164 9 148 30M178 -12Q160 9 175 30"/><use href="#x" x="187"/><use href="#plus" x="219"/><use href="#two" x="252"/><path d="M282 -12Q294 9 279 30"/>
+      </g>
+    </g>
+  </g>
+</svg>

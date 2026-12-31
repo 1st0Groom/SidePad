@@ -1,49 +1,121 @@
+<div align="center">
+
 # PadView
 
-**iPad로 필기하고 ChatGPT Work 오른쪽에서 같은 화면을 확인하세요.** iPad의 기본 AirPlay 화면 미러링을 사용합니다.
+**iPad에 쓰고, ChatGPT에 바로 물어보세요.**
 
-## 처음 한 번
+[시작하기](#시작하기)　·　[활용 예시](#이렇게-활용해-보세요)　·　[스킬 열기](https://github.com/1st0Groom/PadView/tree/main/skills/padview)
 
-Windows PC의 ChatGPT Work에 아래 한 줄을 보내세요.
+</div>
 
-> https://github.com/1st0Groom/PadView/tree/main/skills/padview 이 스킬 설치하고 패드뷰 켜줘.
+![사용 예시. 오른쪽 iPad에 적힌 수학 풀이를 보고 왼쪽 ChatGPT가 빠진 항을 찾도록 힌트를 줍니다.](docs/padview.svg)
 
-다음부터는 **“패드뷰 켜줘”**라고 요청하세요. 첫 실행 때 스킬이 필요한 수신기를 내려받고 해시를 검증합니다. ZIP을 직접 풀거나 Python을 따로 설치할 필요가 없습니다.
+수학 문제를 풀다가 어딘가에서 계산이 꼬였습니다. 식을 전부 다시 입력하기도, 한 줄 고칠 때마다 화면을 캡처해서 올리기도 번거롭죠.
 
-## 사용하기
+**PadView**는 iPad 화면을 Windows PC의 ChatGPT Work 대화 옆에 실시간으로 띄워 주는 스킬입니다. iPad에 풀이를 그대로 두고 **“두 번째 줄부터 봐줘”**라고 말해 보세요. ChatGPT가 요청한 시점의 화면을 보고 답합니다.
 
-1. PC와 iPad를 같은 공유기에 연결하세요.
-2. iPad 제어 센터 → **화면 미러링 → PadView**를 선택하세요. 암호는 오른쪽 탭에 표시된 네 자리 숫자입니다.
-3. **“필기 확인해봐”**라고 요청하면 현재 화면을 확인합니다.
+답변을 읽고, iPad에서 한 줄을 고치고, **“이제 맞아?”**라고 이어서 물어보세요. 새 이미지를 준비할 필요가 없습니다.
 
-Windows 10/11 x64와 로컬 스킬, Windows 명령 실행 및 내장 브라우저를 지원하는 Work 환경이 필요합니다. 실행이나 Windows 방화벽 승인이 필요할 수 있습니다. 새 스킬을 인식하지 못하면 새 대화에서 **$padview 패드뷰 켜줘**를 사용하세요.
+## 이런 분께 추천해요
 
-[스킬 바로가기](https://github.com/1st0Groom/PadView/tree/main/skills/padview) · [릴리스와 수동 설치 ZIP](https://github.com/1st0Groom/PadView/releases/tag/v0.1.0)
+- **손으로 풀어야 이해가 잘되는 분**　수식이나 도형을 키보드로 옮기지 않고, 막힌 부분에서 힌트를 받을 수 있어요.
+- **PDF에 밑줄을 그으며 읽는 분**　문단과 그래프를 한 화면에 놓고, 두 내용이 어떻게 연결되는지 물어볼 수 있어요.
+- **그려 가며 생각하는 분**　스케치나 설계도에 직접 화살표를 그려 질문할 위치를 짚을 수 있어요.
 
-## 설치를 요청받은 에이전트
+## 이렇게 활용해 보세요
 
-사용자가 설치를 요청하면 GitHub 스킬 설치 도구로 [skills/padview](skills/padview) 폴더를 설치합니다. 설치와 실행을 함께 요청받으면 [SKILL.md](skills/padview/SKILL.md)를 읽고 같은 대화에서 수신기를 실행한 뒤 [오른쪽 내장 탭](http://127.0.0.1:18792/)을 엽니다. 이미 설치된 스킬은 재사용합니다. 수동 설치와 소스 빌드는 필요하지 않습니다.
+### ✍️ 풀이를 고치면서 한 단계씩 확인하기
 
-코드 서명 전 테스트 빌드입니다. 신뢰하는 개인 네트워크에서만 사용하세요.
+Goodnotes에 문제와 풀이를 함께 띄워 두세요. 먼저 힌트만 받고, 직접 고친 다음 다시 확인하면 풀이의 어느 단계에서 실수했는지 짚기 좋습니다.
 
-## 직접 설치 및 사용
+> **나**　정답은 말하지 말고, 처음 틀린 줄만 찾아줘.
+>
+> **ChatGPT**　두 번째 줄을 볼까요? (x + 2)²을 (x + 2)(x + 2)로 풀어 쓰면 어떤 항들이 생기나요?
+>
+> *iPad에서 식을 다시 전개합니다.*
+>
+> **나**　가운데에 4x를 추가했어. 이번엔 맞아?
 
-ZIP을 보관할 위치에 풀고 **Setup-Skill.cmd**를 한 번 실행하세요. 수동 설치 폴더를 이동하면 다시 등록합니다. 스킬 없이 사용하려면 **PadView.exe**를 실행하고 이 PC에서 [로컬 화면](http://127.0.0.1:18792/)을 여세요.
+### 📖 논문의 그림과 본문을 함께 읽기
 
-- 화면 회전이나 종료 버튼은 영상 위에서 마우스를 움직이면 나타납니다. 탭을 닫아도 서버는 남습니다. 사용 후 **수신기 종료**를 누르세요.
-- Goodnotes에서 다른 앱도 보려면 공유 및 내보내기 → 프레젠테이션 옵션 → 전체 화면 미러링을 선택하세요.
-- 영상은 PC 메모리에서 처리합니다. 별도의 녹화나 Drive 업로드는 없습니다. ChatGPT에 확인을 요청한 화면은 AI 분석에 사용됩니다. 알림과 민감한 자료를 숨기세요.
-- 웹 서버는 PC의 루프백 주소에서만 열립니다. 같은 PC의 다른 프로그램도 접근할 수 있습니다. AirPlay 수신은 Windows 방화벽 설정에 따르며 한 대의 iPad만 허용하도록 제한하지 않습니다.
+논문의 그래프와 설명 문단이 함께 보이도록 확대하고, 궁금한 구간에 동그라미를 그려 보세요.
 
-## 파일 위치와 제거
+> “동그라미 친 구간에서 파란 선과 회색 선이 벌어져. 아래 문단에서 이 차이를 어떻게 설명하는지 찾아줘. 화면만으로 알 수 없는 부분은 구분해 줘.”
 
-스킬이 내려받은 수신기 위치는 `%LOCALAPPDATA%\PadView\releases\0.1.0`입니다. 실행 시 같은 PadView 폴더에 내장 런타임을 풉니다. 스킬은 `%CODEX_HOME%\skills\padview`에 등록하며 기본 경로는 `%USERPROFILE%\.codex\skills\padview`입니다. 부팅 시 자동 시작이나 방화벽 변경을 설치 스크립트에서 수행하지 않습니다.
+### 🎨 스케치 두 개를 나란히 비교하기
 
-제거하려면 수신기를 종료하고 해당 PadView 폴더와 padview 스킬 폴더를 삭제하세요. 수동 설치 시 직접 압축을 푼 폴더도 삭제합니다. 기존 AirScreen과 공유할 수 있는 페어링 키는 별도로 유지됩니다.
+그림 앱에서 시안을 나란히 놓고 비교 기준을 정해 주세요. 수정한 뒤 같은 기준으로 다시 물어볼 수 있습니다.
 
-## 개발과 라이선스
+> “왼쪽과 오른쪽 중 제목이 먼저 눈에 들어오는 쪽은 어디야? 글자 크기와 주변 여백을 기준으로 설명해 줘.”
 
-[빌드 안내](portable/BUILD.md) · [스킬](distribution/padview/SKILL.md) · [GPLv3](LICENSE) · [원본 및 변경 사항](native/NOTICE) · [제3자 고지](licenses/) · [영상 라이브러리 소스](licenses/FFmpeg-sources.md)
+### 📐 설계도와 손그림으로 위치 설명하기
 
-PadView는 [AirScreen v1.1.0](https://github.com/donerfolk/airscreen/tree/v1.1.0)의 UxPlay 기반 수신 코드를 수정한 독립 프로젝트입니다. 별도 수신 창을 제거하고 영상 콜백, 로컬 웹 뷰어, 휴대용 런타임과 스킬을 추가했습니다. Apple 또는 OpenAI의 공식 제품이 아닙니다.
+도면에 이동 경로를 그리거나 부품에 번호를 붙이면 긴 설명 없이 같은 위치를 가리킬 수 있습니다.
 
+> “1번 입구에서 2번 책상까지 빨간 선을 따라가면 어디가 가장 좁아 보여? 실제 폭을 확인하려면 어떤 치수를 봐야 해?”
+
+> [!TIP]
+> **보고 싶은 부분을 크게, 질문은 구체적으로.** 작은 글씨는 iPad에서 확대하고, 필요한 조건이나 범례도 함께 보여 주세요. PadView는 현재 미러링된 화면만 보여 줍니다. 화면 밖의 페이지를 보려면 해당 부분으로 이동한 뒤 다시 물어보세요.
+
+## 시작하기
+
+Windows 10/11 x64 PC와 iPad를 같은 공유기에 연결하세요. PC에서는 로컬 스킬과 명령 실행, 내장 브라우저를 지원하는 **ChatGPT Work**가 필요합니다. iPad에서는 기본 화면 미러링을 사용합니다.
+
+**1. 처음 한 번, 아래 한 줄을 ChatGPT Work에 보내세요.**
+
+```text
+https://github.com/1st0Groom/PadView/tree/main/skills/padview 이 스킬 설치하고 패드뷰 켜줘.
+```
+
+**2. iPad 제어 센터에서 화면 미러링 → PadView를 선택하세요.** 암호를 요청하면 PC 오른쪽에 표시된 네 자리 숫자를 iPad에 입력하세요.
+
+**3. 원하는 앱을 열고 질문하세요.** 오른쪽에 iPad 화면이 보이면 왼쪽 대화에서 “필기 확인해봐”로 시작해 보세요.
+
+다음부터는 **“패드뷰 켜줘”** 한마디로 PC에서 수신기를 열 수 있어요. iPad에서는 화면 미러링을 다시 선택해 주세요.
+
+## 자주 묻는 질문
+
+<details>
+<summary><strong>화면이 계속 보이면 ChatGPT도 계속 읽고 있나요?</strong></summary>
+
+PadView는 iPad에서 받은 화면을 PC에 실시간으로 보여 줍니다. 스킬은 사용자가 확인을 요청할 때 현재 화면을 한 번 읽습니다. PadView 자체는 영상을 녹화하거나 Drive에 올리지 않습니다. ChatGPT에 보여 준 화면은 AI 분석에 사용되므로 민감한 자료나 알림은 미리 숨겨 주세요.
+
+</details>
+
+<details>
+<summary><strong>Goodnotes 옆에 띄운 계산기가 PC에서는 안 보여요.</strong></summary>
+
+Goodnotes의 **공유 및 내보내기 → 프레젠테이션 옵션**에서 보이는 범위를 바꿀 수 있습니다. 풀이만 보여 주려면 페이지 미러링을, 계산기까지 같이 보여 주려면 **전체 화면 미러링**을 선택하세요. [Goodnotes 공식 안내](https://support.goodnotes.com/hc/ko-kr/articles/7353727934223)
+
+</details>
+
+<details>
+<summary><strong>별도 앱이나 API 키가 필요한가요?</strong></summary>
+
+iPad에는 별도 앱을 설치할 필요가 없습니다. Windows에서는 첫 실행 때 스킬이 이 저장소의 수신기를 내려받아 파일을 검증하고 백그라운드에서 실행합니다. Python이나 FFmpeg를 따로 설치할 필요가 없고, 별도 OpenAI API 키도 사용하지 않습니다. ChatGPT의 이용 조건과 사용 한도는 그대로 적용됩니다.
+
+</details>
+
+<details>
+<summary><strong>스킬이 안 보이거나 연결이 안 되면 어떻게 하나요?</strong></summary>
+
+- 새 대화에서 **$padview 패드뷰 켜줘**라고 요청하세요. Windows 실행 또는 방화벽 승인이 필요할 수 있습니다.
+- iPad 목록에 PadView가 없으면 PC와 같은 공유기에 연결됐는지 확인하세요. 게스트 Wi-Fi에서는 기기 검색이 제한될 수 있습니다.
+- [Windows용 ZIP](https://github.com/1st0Groom/PadView/releases/tag/v0.1.0)을 직접 받아 압축을 풀고 **Setup-Skill.cmd**를 실행하는 방법도 있습니다. 스킬 없이 보려면 **PadView.exe**를 실행하고 PC에서 [로컬 화면](http://127.0.0.1:18792/)을 여세요.
+
+</details>
+
+<details>
+<summary><strong>화면을 돌리거나 공유를 끝내고 싶어요.</strong></summary>
+
+PC 영상 위에서 마우스를 움직이면 회전과 종료 버튼이 나타납니다. iPad 제어 센터에서 **미러링 중단**을 선택하면 화면 공유가 끝납니다. PC 수신기까지 닫으려면 **수신기 종료**를 누르세요. 탭만 닫으면 수신기는 계속 실행됩니다.
+
+</details>
+
+---
+
+**사용 전 참고**　현재 Windows 버전은 코드 서명 전 테스트 빌드입니다. 신뢰하는 개인 네트워크에서만 사용하세요. 웹 화면은 PC 로컬 주소에서 열리며 같은 PC의 다른 프로그램도 접근할 수 있습니다.
+
+[스킬](skills/padview) · [다운로드](https://github.com/1st0Groom/PadView/releases) · [문제 제보](https://github.com/1st0Groom/PadView/issues) · [빌드 안내](portable/BUILD.md) · [라이선스](LICENSE) · [제3자 고지](licenses/)
+
+PadView는 [AirScreen](https://github.com/donerfolk/airscreen)의 UxPlay 기반 수신 코드를 활용한 독립 프로젝트입니다. Apple 또는 OpenAI의 공식 제품이 아닙니다.
