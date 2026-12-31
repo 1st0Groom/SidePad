@@ -20,10 +20,10 @@ def check():
         thread.start()
         try:
             client=http.client.HTTPConnection('127.0.0.1',server.server_port,timeout=4)
-            client.request('GET','/health',headers={'Host':m.HOST,'X-PadView':'1'})
+            client.request('GET','/health',headers={'Host':m.HOST,'X-SidePad':'1'})
             assert json.loads(client.getresponse().read())['ready']
             client.request('GET','/',headers={'Host':m.HOST})
-            assert b'PadView' in client.getresponse().read()
+            assert b'SidePad' in client.getresponse().read()
             client.close()
         finally:
             server.shutdown()

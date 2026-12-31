@@ -1,3 +1,3 @@
 @echo off
 cd /d "%~dp0"
-start "" "%~dp0PadView.exe" --setup-skill
+start "" "%~dp0SidePad.exe" --setup-skill

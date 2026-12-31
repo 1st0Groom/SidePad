@@ -31,8 +31,8 @@ for name in ['mirror.py','mirror.html']:
     add(root/name)
 add(root/'portable'/'setup_skill.py')
 add(root/'portable'/'entry.py')
-for p in sorted((root/'distribution/padview').rglob('*')):
-    if p.is_file() and p.suffix in ['.md','.ps1','.yaml']:
+for p in sorted((root/'distribution/sidepad').rglob('*')):
+    if p.is_file() and p.suffix in ['.md','.png','.ps1','.yaml']:
         add(p,p.relative_to(root/'distribution').as_posix())
 data=bytearray()
 for name,content in files.items():
@@ -49,5 +49,5 @@ assert api.Compress(ctx,raw,len(raw),buf,len(buf),c.byref(size))
 api.CloseCompressor(ctx)
 blob=hashlib.sha256(raw).hexdigest()[:16].encode()+struct.pack('<I',len(raw))+buf.raw[:size.value]
 (dest/'payload.bin').write_bytes(blob)
-(dest/'bundle.rc').write_text('101 RCDATA "'+(dest/'payload.bin').as_posix()+'"\n',encoding='utf-8')
+(dest/'bundle.rc').write_text('1 ICON "'+(root/'portable/sidepad.ico').as_posix()+'"\n101 RCDATA "'+(dest/'payload.bin').as_posix()+'"\n',encoding='utf-8')
 print(len(files),'files',len(raw),'->',len(blob))

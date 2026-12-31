@@ -1,4 +1,4 @@
-"""PadView. The AirPlay receiver and HTTP server share one process."""
+"""SidePad. The AirPlay receiver and HTTP server share one process."""
 import ctypes
 import json
 from pathlib import Path
@@ -129,7 +129,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Type',mime)
         self.send_header('Content-Length',str(len(body)))
         self.send_header('Cross-Origin-Resource-Policy','same-origin')
-        self.send_header('Content-Security-Policy',"default-src 'none'; connect-src 'self'; img-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'")
+        self.send_header('Content-Security-Policy',"default-src 'none'; connect-src 'self'; img-src 'self' blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'")
         if seq is not None:
             self.send_header('X-Frame',str(seq))
         self.end_headers()
@@ -137,19 +137,21 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(body)
 
     def authorized(self):
-        return (self.headers.get('Host')==HOST and self.headers.get('X-PadView')=='1'
+        return (self.headers.get('Host')==HOST and self.headers.get('X-SidePad')=='1'
             and self.headers.get('Sec-Fetch-Site','same-origin')=='same-origin')
 
     def do_GET(self):
         if self.headers.get('Host')!=HOST:
             return self.reply(403)
+        if self.path=='/sidepad.png':
+            return self.reply(200,(ROOT/'sidepad/assets/sidepad.png').read_bytes(),'image/png')
         if self.path=='/':
             return self.reply(200,(ROOT/'mirror.html').read_bytes(),'text/html; charset=utf-8')
         if not self.authorized():
             return self.reply(403)
         if self.path=='/health':
-            return self.reply(200,json.dumps(dict(app='PadView',ready=not closing.is_set(),
-                streaming=bool(image),version='0.1.0')).encode())
+            return self.reply(200,json.dumps(dict(app='SidePad',ready=not closing.is_set(),
+                streaming=bool(image),version='0.2.0')).encode())
         if self.path.startswith('/frame?'):
             with lock:
                 seq,jpg=sequence,image
@@ -183,7 +185,7 @@ def main():
         try:
             if not lib.pad_start(receive,LAN.encode(),int(SESSION_CODE)):
                 raise RuntimeError('AirPlay startup failed')
-            print('PadView ready',HOST,LAN,flush=True)
+            print('SidePad ready',HOST,LAN,flush=True)
             while not closing.is_set():
                 server.handle_request()
         finally:

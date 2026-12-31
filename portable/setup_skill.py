@@ -13,15 +13,15 @@ def executable():
     return Path(name.value).resolve()
 
 def register(exe,home,source):
-    target=home/'skills'/'padview'
+    target=home/'skills'/'sidepad'
     config=target/'scripts'/'receiver.json'
-    if target.exists() and (not config.is_file() or json.loads(config.read_text('utf-8')).get('owner')!='padview-portable'):
-        raise FileExistsError('Another padview skill exists. Back it up first.')
+    if target.exists() and (not config.is_file() or json.loads(config.read_text('utf-8')).get('owner')!='sidepad-portable'):
+        raise FileExistsError('Another sidepad skill exists. Back it up first.')
     target.mkdir(parents=True,exist_ok=True)
-    paths=('SKILL.md','agents/openai.yaml','scripts/launch.ps1')
+    paths=('assets/sidepad.png','SKILL.md','agents/openai.yaml','scripts/launch.ps1')
     with exe.open('rb') as f:
         digest=hashlib.file_digest(f,'sha256').hexdigest()
-    data=dict(owner='padview-portable',executable=str(exe),sha256=digest)
+    data=dict(owner='sidepad-portable',executable=str(exe),sha256=digest)
     for path in (*paths,'scripts/receiver.json'):
         dst=target/path
         dst.parent.mkdir(exist_ok=True)
@@ -34,8 +34,8 @@ def register(exe,home,source):
 if __name__=='__main__':
     home=Path(os.environ.get('CODEX_HOME') or Path.home()/'.codex')
     try:
-        path=register(executable(),home,Path(__file__).parent/'padview')
-        msg='스킬 등록 완료\nChatGPT Work의 새 대화에서 “패드뷰 켜줘”라고 요청하세요.\n\n'+str(path)
+        path=register(executable(),home,Path(__file__).parent/'sidepad')
+        msg='스킬 등록 완료\nChatGPT Work의 새 대화에서 “사이드패드 켜줘”라고 요청하세요.\n\n'+str(path)
     except Exception as exc:
         msg='스킬 등록 실패\n'+str(exc)
-    ctypes.windll.user32.MessageBoxW(None,msg,'PadView',0)
+    ctypes.windll.user32.MessageBoxW(None,msg,'SidePad',0)

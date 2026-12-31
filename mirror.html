@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PadView · AirPlay</title>
+<link rel="icon" href="/sidepad.png"><title>SidePad · AirPlay</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0a101b;color:#eef5ff;font:15px/1.65 system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;word-break:keep-all}
@@ -9,14 +9,14 @@ aside small{background:#121c2cee;padding:5px 9px;border-radius:8px}
 small{color:#8bedd0;font-size:13px}button{background:#1e3048;color:#dbeaff;border:1px solid #2d4159;border-radius:9px;padding:7px 12px;cursor:pointer}
 main{position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;text-align:center}
 section{padding:18px;max-width:450px;max-height:100%;overflow:auto}
-svg{width:78px;color:#82e5ca}h1{font-size:26px;margin:18px 0 10px;letter-spacing:-1px}
+.logo{width:86px;height:86px}h1{font-size:26px;margin:18px 0 10px;letter-spacing:-1px}
 p{color:#acbdd4;margin:8px 0}
-img{position:absolute;object-fit:contain}output{display:block;font:bold 42px monospace;letter-spacing:8px;color:#90f0d5}
+#video{position:absolute;object-fit:contain}output{display:block;font:bold 42px monospace;letter-spacing:8px;color:#90f0d5}
 </style>
 <main><section id="wait">
-<svg viewBox="0 0 80 64" fill="none" stroke="currentColor" stroke-width="4"><rect x="4" y="5" width="50" height="37" rx="5"/><rect x="24" y="21" width="52" height="38" rx="5" fill="#0a101b"/></svg>
+<img class="logo" src="/sidepad.png" alt="SidePad">
 <h1 id="title">iPad 화면 미러링</h1><output id="pin"></output>
-<p id="hint">iPad 제어 센터에서 화면 미러링을 누르고<br><b>PadView</b>를 선택하세요.</p>
+<p id="hint">iPad 제어 센터에서 화면 미러링을 누르고<br><b>SidePad</b>를 선택하세요.</p>
 <p id="note">PC와 같은 공유기의 Wi-Fi에 연결해 주세요.</p>
 </section><img hidden id="video" alt="실시간 iPad 화면"></main>
 <aside id="tools"><small id="state">수신기 확인 중</small><button id="rotate" hidden>↶ 90° 회전</button><button id="quit">수신기 종료</button></aside>
@@ -31,7 +31,7 @@ function showTools(){
 }
 document.addEventListener('pointermove',showTools)
 main.addEventListener('click',showTools)
-const api=(path,method='GET')=>fetch(path,{method,headers:{'X-PadView':'1'},signal:AbortSignal.timeout(3000)})
+const api=(path,method='GET')=>fetch(path,{method,headers:{'X-SidePad':'1'},signal:AbortSignal.timeout(3000)})
 function fit(){
  img.style.width=(angle%180?main.clientHeight:main.clientWidth)+'px'
  img.style.height=(angle%180?main.clientWidth:main.clientHeight)+'px'
@@ -47,8 +47,8 @@ function status(title,hint,note=''){
  $('title').textContent=title;$('hint').textContent=hint;$('note').textContent=note
 }
 $('quit').onclick=async()=>{
- if(!confirm('PadView 수신과 웹 서버를 종료할까요?'))return
- try{const r=await api('/quit','POST');if(!r.ok)throw Error();end=true;clear();$('state').textContent='종료됨';status('수신기 종료','패드뷰 켜줘라고 요청하거나 PadView.exe를 실행하세요.')}catch{$('state').textContent='서버 연결 확인'}
+ if(!confirm('SidePad 수신과 웹 서버를 종료할까요?'))return
+ try{const r=await api('/quit','POST');if(!r.ok)throw Error();end=true;clear();$('state').textContent='종료됨';status('수신기 종료','사이드패드 켜줘라고 요청하거나 SidePad.exe를 실행하세요.')}catch{$('state').textContent='서버 연결 확인'}
 }
 async function poll(){
  try{
@@ -65,14 +65,14 @@ async function poll(){
  if(s.age===null||s.pin){
  clear()
  if(s.pin){
- $('pin').textContent=s.pin;$('state').textContent=s.connected?'연결 중':'수신 대기';status('PadView 암호','iPad 제어 센터 → 화면 미러링 → PadView','암호를 요청하면 위 네 자리를 입력하세요.')
+ $('pin').textContent=s.pin;$('state').textContent=s.connected?'연결 중':'수신 대기';status('SidePad 암호','iPad 제어 센터 → 화면 미러링 → SidePad','암호를 요청하면 위 네 자리를 입력하세요.')
  }else{
  $('state').textContent=s.connected?'기기 연결 중':'수신 대기'
- status('iPad 화면 미러링','iPad 제어 센터 → 화면 미러링 → PadView','PC와 같은 공유기의 Wi-Fi에 연결해 주세요.')
+ status('iPad 화면 미러링','iPad 제어 센터 → 화면 미러링 → SidePad','PC와 같은 공유기의 Wi-Fi에 연결해 주세요.')
  }
  }else if(s.age>4)$('state').textContent='화면 갱신 대기 · '+Math.floor(s.age)+'초'
  }
- }catch{if(!end){clear();$('state').textContent='재연결 중';status('수신기를 찾는 중','PC에서 PadView.exe를 실행하세요.')}}
+ }catch{if(!end){clear();$('state').textContent='재연결 중';status('수신기를 찾는 중','PC에서 SidePad.exe를 실행하세요.')}}
  if(!end)setTimeout(poll,seq?22:350)
 }
 poll()

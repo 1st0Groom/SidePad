@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="426" viewBox="0 0 1120 426" role="img" aria-labelledby="title desc">
-  <title id="title">PadView 사용 예시</title>
+  <title id="title">SidePad 사용 예시</title>
   <desc id="desc">왼쪽 ChatGPT 대화에서 정답 대신 힌트를 요청하고, 오른쪽 iPad 화면에서 이차식의 전개 과정을 확인하는 예시입니다.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -19,7 +19,7 @@
     <g transform="translate(44 32)" fill="none" stroke="#88ead1" stroke-width="3.3">
       <rect width="29" height="21" rx="4"/><rect x="11" y="9" width="29" height="21" rx="4" fill="#11263a"/>
     </g>
-    <text x="99" y="58" font-size="31" font-weight="700" fill="#fff">PadView</text>
+    <text x="99" y="58" font-size="31" font-weight="700" fill="#fff">SidePad</text>
     <text x="1074" y="54" text-anchor="end" font-size="16" letter-spacing="2" fill="#b5e4d9">iPad  +  ChatGPT Work</text>
     <rect x="42" y="90" width="1036" height="300" rx="17" fill="#0b1b2b" opacity=".32"/>
     <rect x="42" y="84" width="1036" height="300" rx="17" fill="#fff"/>

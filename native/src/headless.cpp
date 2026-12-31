@@ -20,7 +20,7 @@ extern "C" __declspec(dllexport) int pad_start(Callback cb,const char *lan,int c
     _putenv_s("PADVIEW_LAN",lan);
     receive=cb;
     airscreen::Settings config;
-    config.name="PadView";
+    config.name="SidePad";
     config.max_fps=30;
     config.require_pin=true;
     config.pin=10000+code;
@@ -37,7 +37,7 @@ extern "C" __declspec(dllexport) void pad_stop() {
     rx.reset();
     receive=nullptr;
 }
-#ifndef PADVIEW_PORTABLE
+#ifndef SIDEPAD_PORTABLE
 int wmain(int argc,wchar_t **argv) {
     return Py_Main(argc,argv);
 }

@@ -11,7 +11,7 @@
 #include <iphlpapi.h>
 #include <ws2tcpip.h>
 namespace fs=std::filesystem;
-static void require(bool ok) { if(!ok) throw std::runtime_error("PadView initialization failed"); }
+static void require(bool ok) { if(!ok) throw std::runtime_error("SidePad initialization failed"); }
 
 // Prefer an active LAN with a gateway over virtual interfaces.
 static std::wstring lanAddress(){
@@ -50,7 +50,7 @@ static fs::path unpack(){
     require(src && n>20);
     std::string version(src,16);
     require(version.find_first_not_of("0123456789abcdef")==std::string::npos);
-    fs::path dir=fs::path(base)/L"PadView"/("runtime-"+version);
+    fs::path dir=fs::path(base)/L"SidePad"/("runtime-"+version);
     unsigned int length;
     memcpy(&length,src+16,4);
     require(length>0 && length<300000000);
@@ -90,7 +90,7 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR args,int){
     bool setup=std::wstring(args)==L"--setup-skill";
     bool test=std::wstring(args)==L"--self-test";
     try{
-        auto singleton=CreateMutexW(nullptr,FALSE,test?L"Local\\PadView.Test":setup?L"Local\\PadView.SkillSetup":L"Local\\PadView.Server");
+        auto singleton=CreateMutexW(nullptr,FALSE,test?L"Local\\SidePad.Test":setup?L"Local\\SidePad.SkillSetup":L"Local\\SidePad.Server");
         if(!singleton || GetLastError()==ERROR_ALREADY_EXISTS)return 0;
         require(SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32|LOAD_LIBRARY_SEARCH_USER_DIRS));
         auto dir=unpack();
@@ -109,7 +109,7 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR args,int){
         require(result==0);
         return result;
     }catch(...){
-        if(!test)MessageBoxW(nullptr,L"PadView could not start. Check the LAN connection, local storage and ports 7000 and 18792.",L"PadView",MB_ICONERROR);
+        if(!test)MessageBoxW(nullptr,L"SidePad could not start. Check the LAN connection, local storage and ports 7000 and 18792.",L"SidePad",MB_ICONERROR);
         return 1;
     }
 }

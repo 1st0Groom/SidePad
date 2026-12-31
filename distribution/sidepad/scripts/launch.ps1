@@ -2,27 +2,27 @@ $ErrorActionPreference = 'Stop'
 $configFile = Join-Path $PSScriptRoot 'receiver.json'
 $config = Get-Content -LiteralPath $configFile -Raw -Encoding UTF8 | ConvertFrom-Json
 $exe = $config.executable
-if (!(Test-Path -LiteralPath $exe -PathType Leaf) -or [IO.Path]::GetFileName($exe) -ne 'PadView.exe') {
-    throw 'PadView.exe was moved. Run Setup-Skill.cmd in the trusted release folder.'
+if (!(Test-Path -LiteralPath $exe -PathType Leaf) -or [IO.Path]::GetFileName($exe) -ne 'SidePad.exe') {
+    throw 'SidePad.exe was moved. Run Setup-Skill.cmd in the trusted release folder.'
 }
 if ((Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash -ne $config.sha256) {
-    throw 'PadView.exe changed. Check the release before running Setup-Skill.cmd again.'
+    throw 'SidePad.exe changed. Check the release before running Setup-Skill.cmd again.'
 }
-function Test-PadViewReady {
+function Test-SidePadReady {
     try {
-        $reply = Invoke-RestMethod -Uri 'http://127.0.0.1:18792/health' -Headers @{'X-PadView'='1'} -TimeoutSec 2
-        return ($reply.app -eq 'PadView' -and $reply.ready -eq $true)
+        $reply = Invoke-RestMethod -Uri 'http://127.0.0.1:18792/health' -Headers @{'X-SidePad'='1'} -TimeoutSec 2
+        return ($reply.app -eq 'SidePad' -and $reply.ready -eq $true)
     } catch { return $false }
 }
-if (!(Test-PadViewReady)) {
+if (!(Test-SidePadReady)) {
     $listener = Get-NetTCPConnection -LocalPort 18792 -State Listen -ErrorAction SilentlyContinue
     if ($listener) {
         # Recognize the preceding desktop build without reading a frame or pairing code.
         $owner = Get-Process -Id $listener.OwningProcess -ErrorAction SilentlyContinue
-        if ($owner.ProcessName -eq 'PadView') {
+        if ($owner.ProcessName -eq 'SidePad') {
             $page = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:18792/' -TimeoutSec 3
-            if ($page.Content -match 'X-PadView' -and $page.Content -match 'PadView . AirPlay') {
-                Write-Output 'PadView already running http://127.0.0.1:18792/'
+            if ($page.Content -match 'X-SidePad' -and $page.Content -match 'SidePad . AirPlay') {
+                Write-Output 'SidePad already running http://127.0.0.1:18792/'
                 return
             }
         }
@@ -31,10 +31,10 @@ if (!(Test-PadViewReady)) {
     $process = Start-Process -FilePath $exe -WorkingDirectory ([IO.Path]::GetDirectoryName($exe)) -WindowStyle Hidden -PassThru
     for ($i=0; $i -lt 30; $i++) {
         Start-Sleep -Milliseconds 350
-        if (Test-PadViewReady) { break }
+        if (Test-SidePadReady) { break }
         if ($process.HasExited -and $process.ExitCode -ne 0) { break }
     }
-    if (!(Test-PadViewReady)) { throw 'PadView did not start. Check the LAN, firewall prompt and ports.' }
+    if (!(Test-SidePadReady)) { throw 'SidePad did not start. Check the LAN, firewall prompt and ports.' }
 }
-Write-Output 'PadView ready http://127.0.0.1:18792/'
+Write-Output 'SidePad ready http://127.0.0.1:18792/'
 
