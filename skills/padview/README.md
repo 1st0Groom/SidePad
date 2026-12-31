@@ -6,7 +6,9 @@
 
 </div>
 
-![사용 예시. 오른쪽 필기에서 잘못된 부분을 왼쪽 대화에서 힌트로 확인합니다.](../../docs/padview.svg)
+![왼쪽 ChatGPT의 기댓값 문제와 오른쪽 PadView에 보이는 iPad 계산기와 Goodnotes 손풀이](../../docs/padview-study.png)
+
+*실제 스크린샷을 바탕으로 재구성한 사용 예시*
 
 PadView는 **iPad 화면을 Windows PC의 ChatGPT Work 대화 옆에 실시간으로 띄워 주는 스킬**입니다. 필기를 캡처하고 대화창에 붙여 넣는 과정을 매번 반복할 필요가 없어요.
 
