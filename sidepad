@@ -1,8 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd -- "$(dirname -- "$(realpath -- "$0")")"
-if [[ ! -x build/venv/bin/python || ! -f build/linux/libsidepad.so ]]; then
-    echo "먼저 ./setup-linux.sh 를 실행하세요." >&2
+entry="$0"
+while [[ -L "$entry" ]]; do
+    parent="$(dirname "$entry")"
+    entry="$(readlink "$entry")"
+    if [[ "$entry" != /* ]]; then entry="$parent/$entry"; fi
+done
+cd "$(dirname "$entry")"
+case "$(uname -s)" in
+    Darwin) library=build/macos/libsidepad.dylib ;;
+    Linux) library=build/linux/libsidepad.so ;;
+    *) echo "Linux 또는 macOS에서 실행하세요." >&2; exit 1 ;;
+esac
+if [[ ! -x build/venv/bin/python || ! -f "$library" ]]; then
+    echo "먼저 ./setup-posix.sh 를 실행하세요." >&2
     exit 1
 fi
-exec build/venv/bin/python launch_linux.py "$@"
+exec build/venv/bin/python launch_posix.py "$@"

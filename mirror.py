@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 ROOT = Path(__file__).resolve().parent
 if sys.platform == 'win32':
     sys.path.insert(0,str(ROOT/'packages'))
-ICON = ROOT / ('docs/sidepad.png' if sys.platform.startswith('linux') else 'sidepad/assets/sidepad.png')
+ICON = ROOT / ('sidepad/assets/sidepad.png' if sys.platform == 'win32' else 'docs/sidepad.png')
 import av
 
 HOST = '127.0.0.1:18792'
@@ -173,11 +173,17 @@ class Handler(BaseHTTPRequestHandler):
         closing.set()
 
 
+def state_dir():
+    if sys.platform == 'darwin':
+        return Path.home() / 'Library/Application Support/SidePad'
+    base = os.environ.get('XDG_STATE_HOME') or Path.home() / '.local/state'
+    return Path(base).resolve() / 'sidepad'
+
+
 def load_receiver():
-    if sys.platform.startswith('linux'):
+    if sys.platform in ('linux', 'darwin'):
         # Keep the receiver identity across restarts, separate from the session PIN.
-        base = os.environ.get('XDG_STATE_HOME') or Path.home() / '.local/state'
-        state = Path(base).resolve() / 'sidepad'
+        state = state_dir()
         state.mkdir(mode=0o700, parents=True, exist_ok=True)
         identity = state / 'device-id'
         if not identity.exists():
@@ -185,7 +191,8 @@ def load_receiver():
             identity.write_text(device_id, encoding='ascii')
         os.environ['SIDEPAD_DEVICE_ID'] = identity.read_text(encoding='ascii').strip()
         os.environ['SIDEPAD_KEYFILE'] = str(state / 'receiver.key')
-        return ctypes.CDLL(str(ROOT / 'build/linux/libsidepad.so'))
+        library = 'macos/libsidepad.dylib' if sys.platform == 'darwin' else 'linux/libsidepad.so'
+        return ctypes.CDLL(str(ROOT / 'build' / library))
 
     k=ctypes.windll.kernel32
     k.GetModuleHandleW.restype=ctypes.c_void_p
@@ -196,7 +203,7 @@ def main(on_ready=None):
     LAN=lan_address()
     with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as probe:
         probe.bind((LAN,0))
-    if sys.platform.startswith('linux'):
+    if sys.platform in ('linux', 'darwin'):
         os.umask(0o077)
         signal.signal(signal.SIGTERM, lambda *_: closing.set())
         signal.signal(signal.SIGINT, lambda *_: closing.set())

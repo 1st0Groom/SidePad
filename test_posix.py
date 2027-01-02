@@ -1,9 +1,8 @@
-"""Exercise Linux receiver startup, the native video bridge and the local viewer."""
+"""Exercise Linux and macOS receiver startup, the native video bridge and the local viewer."""
 import ctypes
 import http.client
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
@@ -55,6 +54,7 @@ def check_receiver():
 
 def main():
     with tempfile.TemporaryDirectory() as state:
+        os.environ["HOME"] = state
         os.environ["XDG_STATE_HOME"] = state
         sys.argv = [sys.argv[0], "127.0.0.1"]
         errors = []
@@ -62,7 +62,7 @@ def main():
         def run_checks():
             try:
                 check_receiver()
-                assert (Path(state) / "sidepad/receiver.key").stat().st_mode & 0o077 == 0
+                assert (mirror.state_dir() / "receiver.key").stat().st_mode & 0o077 == 0
             except Exception as exc:
                 errors.append(exc)
                 mirror.closing.set()
@@ -72,7 +72,7 @@ def main():
         checker.join()
         if errors:
             raise errors[0]
-        print("Linux receiver, video callback, viewer and shutdown passed")
+        print("Receiver, video callback, viewer and shutdown passed")
 
 
 if __name__ == "__main__":

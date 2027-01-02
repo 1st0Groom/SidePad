@@ -1,0 +1,39 @@
+name: SidePad receiver
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, codex/macos-sidepad]
+    paths:
+      - 'native/**'
+      - 'mirror.*'
+      - 'sidepad'
+      - 'setup-*.sh'
+      - 'launch_posix.py'
+      - 'test_posix.py'
+      - '.github/workflows/receiver.yml'
+permissions:
+  contents: read
+jobs:
+  receiver:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Build native receiver and install PyAV
+        run: PYTHON="$(command -v python3)" ./setup-posix.sh
+      - name: Check launcher and test H.264 delivery
+        run: |
+          ./sidepad --help
+          build/venv/bin/python -m pip install --only-binary=:all: imageio-ffmpeg==0.6.0
+          encoder=$(build/venv/bin/python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')
+          ln -s "$encoder" build/venv/bin/ffmpeg
+          PATH="$PWD/build/venv/bin:$PATH" build/venv/bin/python test_posix.py

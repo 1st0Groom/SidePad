@@ -1,4 +1,4 @@
-"""Launch or reuse the local SidePad receiver on Linux."""
+"""Launch or reuse the local SidePad receiver on Linux or macOS."""
 import argparse
 import http.client
 import ipaddress
@@ -40,7 +40,8 @@ def main():
     url = f"http://{mirror.HOST}/"
     print(f"SidePad 실행 중  {url}")
     if args.open:
-        subprocess.run(["xdg-open", url], check=True)
+        opener = "open" if sys.platform == "darwin" else "xdg-open"
+        subprocess.run([opener, url], check=True)
 
 
 def start(args):
