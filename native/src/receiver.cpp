@@ -5,10 +5,12 @@
 #include "stream.h"
 #include "dnssd.h"
 
+#ifdef _WIN32
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>
+#endif
 
 #include <cstring>
 #include <cstdlib>
@@ -21,6 +23,7 @@ const char *pad_password(int *len);
 namespace airscreen {
 namespace {
 
+#ifdef _WIN32
 std::mutex g_log_mu;
 std::ofstream g_log;
 
@@ -40,6 +43,8 @@ void file_log(const char *msg, bool flush) {
         }
     }
 }
+
+#endif
 
 Receiver *self(void *cls) {
     return static_cast<Receiver *>(cls);
@@ -154,11 +159,19 @@ bool Receiver::start(HWND hwnd, const Settings &settings, UiFn ui) {
     ui_ = std::move(ui);
     name_ = settings_.name.empty() ? "AirScreen" : settings_.name;
     pin_pw_ = settings_.require_pin ? 1 : 0;
+#ifdef _WIN32
     keyfile_ = keyfile_path();
     mac_ = find_mac_address();
     if (mac_.empty()) {
         mac_ = random_mac_address();
     }
+#else
+    const char *key_path = std::getenv("SIDEPAD_KEYFILE");
+    const char *device_id = std::getenv("SIDEPAD_DEVICE_ID");
+    if (!key_path || !device_id) return false;
+    keyfile_ = key_path;
+    mac_ = device_id;
+#endif
     parse_mac(mac_, hw_bytes_);
     ntp_global_init();
     on_log(LOGGER_INFO, "starting mDNS");
@@ -391,7 +404,9 @@ void Receiver::teardown_session() {
     bool was = connected_.exchange(false);
     bool had_frame = false;
     on_log(LOGGER_INFO, "session teardown");
+#ifdef _WIN32
     SetThreadExecutionState(ES_CONTINUOUS);
+#endif
     {
         std::lock_guard<std::mutex> lock(pin_mu_);
         pin_.clear();

@@ -16,7 +16,7 @@
 
 **“기댓값이 1,550원으로 나왔어. 내가 확률을 제대로 곱했는지 봐줘.”**
 
-**SidePad**는 iPad 화면을 Windows PC의 ChatGPT Work 대화 옆에 실시간으로 띄워 줍니다. 왼쪽에서 받은 문제를 오른쪽 Goodnotes에서 풀고, 그대로 질문하세요. ChatGPT가 요청한 시점의 화면을 보고 답합니다.
+**SidePad**는 iPad 화면을 Windows 또는 Linux PC의 ChatGPT Work 대화 옆에 실시간으로 띄워 줍니다. 왼쪽에서 받은 문제를 오른쪽 Goodnotes에서 풀고, 그대로 질문하세요. ChatGPT가 요청한 시점의 화면을 보고 답합니다.
 
 답변을 읽고, iPad에서 한 줄을 고치고, **“이제 맞아?”**라고 이어서 물어보세요. 새 이미지를 준비할 필요가 없습니다.
 
@@ -63,6 +63,32 @@ Goodnotes에 문제와 풀이를 함께 띄워 두세요. 먼저 힌트만 받�
 
 ## 시작하기
 
+### Linux
+
+Ubuntu 또는 Debian에서 저장소의 루트 폴더를 열고 아래 명령을 실행하세요. Python 3.12 이상과 PyAV 19.1.0 휠을 사용할 수 있는 환경이 필요합니다.
+
+```bash
+sudo apt install build-essential libssl-dev python3-venv cmake
+./setup-linux.sh
+./sidepad
+```
+
+설치 스크립트가 전용 Python 환경을 만들고 포함된 AirPlay 수신기를 빌드합니다. CMake가 없으면 전용 환경에 추가합니다. [SidePad 화면](http://127.0.0.1:18792/)을 열고 같은 공유기에 연결된 iPad에서 **제어 센터 → 화면 미러링 → SidePad**를 선택한 후 화면의 암호를 입력하세요. 화면 위에 마우스를 올리면 회전과 종료 버튼이 나타납니다.
+
+- 다음 실행부터는 `./sidepad`만 입력하세요. 이미 켜져 있으면 같은 수신기를 사용합니다. `./sidepad --open`은 기본 브라우저도 엽니다.
+- 여러 네트워크를 사용한다면 종료 후 `./sidepad --lan 192.168.0.10`처럼 PC의 Wi-Fi 또는 유선 IPv4 주소를 지정하세요. 시작 오류는 `./sidepad --foreground`로 확인할 수 있습니다.
+- 기기 식별자와 페어링 키는 `${XDG_STATE_HOME:-~/.local/state}/sidepad/`에 보관합니다. 웹 화면은 이 컴퓨터의 127.0.0.1에서만 열립니다. AirPlay 연결에는 신뢰하는 개인 네트워크를 사용하세요.
+- **ChatGPT Work 연동**은 설치 후 아래 명령으로 이 작업 폴더의 스킬을 등록하고 앱을 다시 열면 됩니다. 등록한 뒤에는 이 폴더를 같은 위치에 두세요.
+
+```bash
+mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
+ln -sT "$PWD/skills/sidepad" "${CODEX_HOME:-$HOME/.codex}/skills/sidepad"
+```
+
+개발 검증은 수신기를 종료하고 FFmpeg가 설치된 상태에서 `build/venv/bin/python test_linux.py`로 실행하세요. 임시 페어링 키와 테스트 영상을 사용해 수신기, 웹 화면과 종료 동작을 확인합니다.
+
+### Windows
+
 Windows PC에서 아래 내용을 복사해 **ChatGPT Work**에 보내세요.
 
 ```text
@@ -80,7 +106,7 @@ PC와 iPad를 같은 공유기에 연결하고, iPad에서 **제어 센터 → �
 <details>
 <summary>사용 환경</summary>
 
-Windows 10/11 x64 PC와 iPad를 같은 공유기에 연결하세요. PC에서는 로컬 스킬과 명령 실행, 내장 브라우저를 지원하는 ChatGPT Work가 필요합니다. iPad에 따로 설치할 앱은 없습니다.
+Windows 10/11 x64 또는 Linux PC와 iPad를 같은 공유기에 연결하세요. PC에서는 로컬 스킬과 명령 실행, 내장 브라우저를 지원하는 ChatGPT Work가 필요합니다. iPad에 따로 설치할 앱은 없습니다.
 
 </details>
 
@@ -103,7 +129,7 @@ Goodnotes의 **공유 및 내보내기 → 프레젠테이션 옵션**에서 보
 <details>
 <summary><strong>별도 앱이나 API 키가 필요한가요?</strong></summary>
 
-iPad에는 별도 앱을 설치할 필요가 없습니다. Windows에서는 첫 실행 때 스킬이 이 저장소의 수신기를 내려받아 파일을 검증하고 백그라운드에서 실행합니다. Python이나 FFmpeg를 따로 설치할 필요가 없고, 별도 OpenAI API 키도 사용하지 않습니다. ChatGPT의 이용 조건과 사용 한도는 그대로 적용됩니다.
+iPad에는 별도 앱을 설치할 필요가 없습니다. Linux에서는 위 설치 명령으로 수신기를 빌드합니다. Windows에서는 첫 실행 때 스킬이 이 저장소의 수신기를 내려받아 파일을 검증하고 백그라운드에서 실행합니다. Windows용 패키지에는 Python과 영상 코덱이 들어 있으며, 별도 OpenAI API 키도 사용하지 않습니다. ChatGPT의 이용 조건과 사용 한도는 그대로 적용됩니다.
 
 </details>
 

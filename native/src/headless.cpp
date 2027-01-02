@@ -1,7 +1,12 @@
 #include "receiver.h"
 #include <memory>
 #include <cstdlib>
+#ifdef _WIN32
 extern "C" __declspec(dllimport) int Py_Main(int, wchar_t **);
+#define PAD_EXPORT __declspec(dllexport)
+#else
+#define PAD_EXPORT
+#endif
 using Callback = void (*)(int,const void*,int);
 static Callback receive;
 static std::unique_ptr<airscreen::Receiver> rx;
@@ -14,10 +19,14 @@ const char *pad_password(int *len) {
     *len = static_cast<int>(session_code.size());
     return session_code.c_str();
 }
-extern "C" __declspec(dllexport) int pad_start(Callback cb,const char *lan,int code) {
+extern "C" PAD_EXPORT int pad_start(Callback cb,const char *lan,int code) {
     if(code < 1000 || code > 9999) return 0;
     session_code = std::to_string(code);
+#ifdef _WIN32
     _putenv_s("PADVIEW_LAN",lan);
+#else
+    if (setenv("PADVIEW_LAN", lan, 1) != 0) return 0;
+#endif
     receive=cb;
     airscreen::Settings config;
     config.name="SidePad";
@@ -33,11 +42,11 @@ extern "C" __declspec(dllexport) int pad_start(Callback cb,const char *lan,int c
         if(e==E::VideoSize) receive(5,s.data(),(int)s.size());
     });
 }
-extern "C" __declspec(dllexport) void pad_stop() {
+extern "C" PAD_EXPORT void pad_stop() {
     rx.reset();
     receive=nullptr;
 }
-#ifndef SIDEPAD_PORTABLE
+#if defined(_WIN32) && !defined(SIDEPAD_PORTABLE)
 int wmain(int argc,wchar_t **argv) {
     return Py_Main(argc,argv);
 }

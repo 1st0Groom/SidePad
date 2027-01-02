@@ -48,7 +48,7 @@ function status(title,hint,note=''){
 }
 $('quit').onclick=async()=>{
  if(!confirm('SidePad 수신과 웹 서버를 종료할까요?'))return
- try{const r=await api('/quit','POST');if(!r.ok)throw Error();end=true;clear();$('state').textContent='종료됨';status('수신기 종료','사이드패드 켜줘라고 요청하거나 SidePad.exe를 실행하세요.')}catch{$('state').textContent='서버 연결 확인'}
+ try{const r=await api('/quit','POST');if(!r.ok)throw Error();end=true;clear();$('state').textContent='종료됨';status('수신기 종료','사이드패드 켜줘라고 요청하거나 SidePad를 실행하세요.')}catch{$('state').textContent='서버 연결 확인'}
 }
 async function poll(){
  try{
@@ -72,7 +72,7 @@ async function poll(){
  }
  }else if(s.age>4)$('state').textContent='화면 갱신 대기 · '+Math.floor(s.age)+'초'
  }
- }catch{if(!end){clear();$('state').textContent='재연결 중';status('수신기를 찾는 중','PC에서 SidePad.exe를 실행하세요.')}}
+ }catch{if(!end){clear();$('state').textContent='재연결 중';status('수신기를 찾는 중','PC에서 SidePad를 실행하세요.')}}
  if(!end)setTimeout(poll,seq?22:350)
 }
 poll()

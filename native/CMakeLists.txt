@@ -10,12 +10,15 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-if (NOT WIN32)
-    message(FATAL_ERROR "AirScreen currently targets Windows only")
+if(WIN32)
+    add_definitions(-DWIN32 -D_WIN32 -DNOMINMAX)
+    add_definitions(-D_CRT_SECURE_NO_WARNINGS -D_CRT_NONSTDC_NO_DEPRECATE -D_WINSOCK_DEPRECATED_NO_WARNINGS)
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+    find_package(Threads REQUIRED)
+else()
+    message(FATAL_ERROR "SidePad supports Windows and Linux")
 endif()
-
-add_definitions(-DWIN32 -D_WIN32 -DNOMINMAX)
-add_definitions(-D_CRT_SECURE_NO_WARNINGS -D_CRT_NONSTDC_NO_DEPRECATE -D_WINSOCK_DEPRECATED_NO_WARNINGS)
 add_definitions(-DSTANDALONE -D__STDC_CONSTANT_MACROS -D__STDC_LIMIT_MACROS -D_REENTRANT)
 add_definitions(-D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -DNOHOLD)
 add_definitions(-DHAVE_CONFIG_H -DLIBPLIST_STATIC -DPLIST_210 -DPLIST_230)
@@ -27,7 +30,7 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
 if (DEFINED ENV{OPENSSL_ROOT_DIR} AND NOT OPENSSL_ROOT_DIR)
     set(OPENSSL_ROOT_DIR "$ENV{OPENSSL_ROOT_DIR}")
 endif()
-if (NOT OPENSSL_ROOT_DIR)
+if (WIN32 AND NOT OPENSSL_ROOT_DIR)
     foreach (_p
         "C:/Program Files/OpenSSL-Win64"
         "C:/Program Files/OpenSSL"
@@ -46,7 +49,9 @@ find_package(OpenSSL 1.1.1 REQUIRED COMPONENTS Crypto)
 
 set(UXPLAY_DIR "${CMAKE_SOURCE_DIR}/third_party/uxplay")
 set(PLIST_DIR "${CMAKE_SOURCE_DIR}/third_party/libplist")
-set(COMPAT_DIR "${CMAKE_SOURCE_DIR}/third_party/win_compat")
+if(WIN32)
+    set(COMPAT_DIR "${CMAKE_SOURCE_DIR}/third_party/win_compat")
+endif()
 
 # --- libplist (binary + XML, no libxml2) ---
 file(GLOB PLIST_SRC
@@ -76,6 +81,9 @@ target_include_directories(plist PUBLIC
     "${PLIST_DIR}/libcnary/include"
 )
 target_compile_definitions(plist PUBLIC LIBPLIST_STATIC HAVE_CONFIG_H)
+if(NOT WIN32)
+    target_compile_definitions(plist PRIVATE HAVE_STRNDUP HAVE_LOCALTIME_R HAVE_GMTIME_R)
+endif()
 
 # --- UxPlay protocol pieces ---
 file(GLOB PLAYFAIR_SRC "${UXPLAY_DIR}/lib/playfair/*.c")
@@ -91,13 +99,17 @@ target_include_directories(llhttp PUBLIC "${UXPLAY_DIR}/lib/llhttp")
 
 file(GLOB MDNSD_SRC "${UXPLAY_DIR}/lib/mdnsd/*.c")
 add_library(dnssd STATIC ${MDNSD_SRC})
-target_include_directories(dnssd PUBLIC "${COMPAT_DIR}" "${UXPLAY_DIR}/lib/mdnsd" "${UXPLAY_DIR}/lib")
-target_link_libraries(dnssd PUBLIC ws2_32 iphlpapi)
+target_include_directories(dnssd PUBLIC ${COMPAT_DIR} "${UXPLAY_DIR}/lib/mdnsd" "${UXPLAY_DIR}/lib")
 
 file(GLOB AIRPLAY_SRC "${UXPLAY_DIR}/lib/*.c")
-add_library(airplay STATIC ${AIRPLAY_SRC} "${COMPAT_DIR}/win_compat.c")
+add_library(airplay STATIC ${AIRPLAY_SRC})
+if(WIN32)
+    target_sources(airplay PRIVATE "${COMPAT_DIR}/win_compat.c")
+    target_link_libraries(dnssd PUBLIC ws2_32 iphlpapi)
+    target_link_libraries(airplay PUBLIC ws2_32 iphlpapi crypt32 bcrypt)
+endif()
 target_include_directories(airplay PUBLIC
-    "${COMPAT_DIR}"
+    ${COMPAT_DIR}
     "${UXPLAY_DIR}/lib"
     "${UXPLAY_DIR}/lib/playfair"
     "${UXPLAY_DIR}/lib/llhttp"
@@ -109,11 +121,13 @@ target_link_libraries(airplay PUBLIC
     dnssd
     plist
     OpenSSL::Crypto
-    ws2_32
-    iphlpapi
-    crypt32
-    bcrypt
 )
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_library(sidepad SHARED src/headless.cpp src/receiver.cpp)
+    target_link_libraries(sidepad PRIVATE airplay Threads::Threads)
+    target_link_options(sidepad PRIVATE -Wl,--no-undefined)
+    return()
+endif()
 if (MSVC)
     target_compile_options(airplay PRIVATE /wd4244 /wd4267 /wd4018 /wd4996 /FI"${COMPAT_DIR}/airscreen_types.h")
     target_compile_options(plist PRIVATE /wd4244 /wd4267 /wd4996 /wd4018 /FI"${COMPAT_DIR}/airscreen_types.h")

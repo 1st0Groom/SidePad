@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd -- "$(dirname -- "$(realpath -- "$0")")"
+if [[ ! -x build/venv/bin/python || ! -f build/linux/libsidepad.so ]]; then
+    echo "먼저 ./setup-linux.sh 를 실행하세요." >&2
+    exit 1
+fi
+exec build/venv/bin/python launch_linux.py "$@"

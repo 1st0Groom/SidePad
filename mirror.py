@@ -1,6 +1,8 @@
 """SidePad. The AirPlay receiver and HTTP server share one process."""
 import ctypes
 import json
+import os
+import signal
 from pathlib import Path
 import queue
 import secrets
@@ -11,7 +13,9 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0,str(ROOT/'packages'))
+if sys.platform == 'win32':
+    sys.path.insert(0,str(ROOT/'packages'))
+ICON = ROOT / ('docs/sidepad.png' if sys.platform.startswith('linux') else 'sidepad/assets/sidepad.png')
 import av
 
 HOST = '127.0.0.1:18792'
@@ -144,7 +148,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get('Host')!=HOST:
             return self.reply(403)
         if self.path=='/sidepad.png':
-            return self.reply(200,(ROOT/'sidepad/assets/sidepad.png').read_bytes(),'image/png')
+            return self.reply(200,ICON.read_bytes(),'image/png')
         if self.path=='/':
             return self.reply(200,(ROOT/'mirror.html').read_bytes(),'text/html; charset=utf-8')
         if not self.authorized():
@@ -169,16 +173,37 @@ class Handler(BaseHTTPRequestHandler):
         closing.set()
 
 
-def main():
+def load_receiver():
+    if sys.platform.startswith('linux'):
+        # Keep the receiver identity across restarts, separate from the session PIN.
+        base = os.environ.get('XDG_STATE_HOME') or Path.home() / '.local/state'
+        state = Path(base).resolve() / 'sidepad'
+        state.mkdir(mode=0o700, parents=True, exist_ok=True)
+        identity = state / 'device-id'
+        if not identity.exists():
+            device_id = '02:' + secrets.token_bytes(5).hex(':').upper()
+            identity.write_text(device_id, encoding='ascii')
+        os.environ['SIDEPAD_DEVICE_ID'] = identity.read_text(encoding='ascii').strip()
+        os.environ['SIDEPAD_KEYFILE'] = str(state / 'receiver.key')
+        return ctypes.CDLL(str(ROOT / 'build/linux/libsidepad.so'))
+
+    k=ctypes.windll.kernel32
+    k.GetModuleHandleW.restype=ctypes.c_void_p
+    return ctypes.CDLL('',handle=k.GetModuleHandleW(None))
+
+
+def main(on_ready=None):
     LAN=lan_address()
     with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as probe:
         probe.bind((LAN,0))
-    k=ctypes.windll.kernel32
-    k.GetModuleHandleW.restype=ctypes.c_void_p
-    lib=ctypes.CDLL('',handle=k.GetModuleHandleW(None))
-    lib.pad_start.argtypes=[Callback,ctypes.c_char_p,ctypes.c_int]
-    lib.pad_stop.restype=None
+    if sys.platform.startswith('linux'):
+        os.umask(0o077)
+        signal.signal(signal.SIGTERM, lambda *_: closing.set())
+        signal.signal(signal.SIGINT, lambda *_: closing.set())
     with ThreadingHTTPServer(('127.0.0.1',18792),Handler) as server:
+        lib = load_receiver()
+        lib.pad_start.argtypes = [Callback, ctypes.c_char_p, ctypes.c_int]
+        lib.pad_stop.restype = None
         server.timeout=.4
         worker=threading.Thread(target=decode,daemon=True)
         worker.start()
@@ -186,6 +211,8 @@ def main():
             if not lib.pad_start(receive,LAN.encode(),int(SESSION_CODE)):
                 raise RuntimeError('AirPlay startup failed')
             print('SidePad ready',HOST,LAN,flush=True)
+            if on_ready:
+                on_ready()
             while not closing.is_set():
                 server.handle_request()
         finally:

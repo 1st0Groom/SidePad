@@ -993,7 +993,10 @@ int mdnsd_start(mdnsd_t *mdnsd)
     int error6 = 0;
 
     mdnsd->ipv4_addr = mdns_get_default_ipv4();
-    mdns_get_default_ipv6(mdnsd->ipv6_addr, &mdnsd->ipv6_scope_id);
+    /* A chosen IPv4 interface must not advertise another adapter's IPv6 address. */
+    if (!getenv("PADVIEW_LAN")) {
+        mdns_get_default_ipv6(mdnsd->ipv6_addr, &mdnsd->ipv6_scope_id);
+    }
 
     mdnsd->sock_fd4 = mdns_open_socket4(mdnsd->ipv4_addr);
     if (mdnsd->sock_fd4 < 0) {
