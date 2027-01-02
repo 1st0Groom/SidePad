@@ -6,11 +6,11 @@ param(
 )
 $ErrorActionPreference='Stop'
 if ($env:OS -ne 'Windows_NT' -or ![Environment]::Is64BitOperatingSystem) { throw 'SidePad requires 64-bit Windows.' }
-$zipHash='4af08e93aacac8a1f614830743c04584eff68ee24a7a34c0136cd590e9f0935f'
-$exeHash='168d27f57206fa64b1d1a2d5196c2ea349ed88159968b0b1080c154b477124a4'
-$uri='https://github.com/1st0Groom/SidePad/releases/download/v0.2.0/SidePad-0.2.0-Windows-x64.zip'
+$zipHash='10c9acbf4e6bcff42a89ee136d09d7913f2652d8036f094e7df0a46fbe3b4ce7'
+$exeHash='a8921897cb9676dcd69ea51af0e8152887894611e964dc49763aab60b00f557c'
+$uri='https://github.com/1st0Groom/SidePad/releases/download/v0.2.1/SidePad-0.2.1-Windows-x64.zip'
 $base=Join-Path $env:LOCALAPPDATA 'SidePad\releases'
-$target=Join-Path $base '0.2.0'
+$target=Join-Path $base '0.2.1'
 $exe=Join-Path $target 'SidePad.exe'
 function Test-SidePadHash([string]$File,[string]$Expected) {
     return ((Test-Path -LiteralPath $File -PathType Leaf) -and ((Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash -eq $Expected))

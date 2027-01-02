@@ -71,7 +71,7 @@ iPad와 컴퓨터를 같은 공유기에 연결하세요. iPad에서는 내장 *
 
 | 운영체제 | 설치 방법 |
 | --- | --- |
-| [Windows 10/11 x64](#windows) | ChatGPT Work에서 스킬을 설치하거나 Windows용 ZIP을 실행하세요. |
+| [Windows 10/11 x64](#windows) | ChatGPT Work에서 스킬을 설치하거나 [Windows용 ZIP](https://github.com/1st0Groom/SidePad/releases/download/v0.2.1/SidePad-0.2.1-Windows-x64.zip)을 받아 압축을 푸세요. |
 | [macOS · Apple Silicon 및 Intel](#macos) | Homebrew로 필요한 도구를 설치한 뒤 터미널에서 수신기를 빌드하세요. |
 | [Linux · Ubuntu 및 Debian](#linux) | Python 3.12 이상 환경에서 설치 스크립트를 실행하세요. |
 
@@ -172,7 +172,7 @@ iPad에는 별도 앱을 설치할 필요가 없습니다. Linux와 macOS에서�
 - 새 대화에서 **$sidepad 사이드패드 켜줘**라고 요청하세요. Windows 실행 또는 방화벽 승인이 필요할 수 있습니다.
 - iPad 목록에 SidePad가 없으면 PC와 같은 공유기에 연결됐는지 확인하세요. 게스트 Wi-Fi에서는 기기 검색이 제한될 수 있습니다.
 - **Linux에서 SidePad를 선택한 뒤 암호 입력 전에 연결이 끊기면** 방화벽에서 TCP 7000 연결을 차단했는지 확인하세요. SidePad의 기본 수신 포트는 TCP 7000·7100과 UDP 6000·6001·7011입니다. 예외가 필요하면 사용 중인 네트워크에서 iPad의 IP 주소에만 허용하세요. IP 주소가 바뀌면 규칙도 갱신해야 합니다.
-- [Windows용 ZIP](https://github.com/1st0Groom/SidePad/releases/tag/v0.2.0)을 직접 받아 압축을 풀고 **Setup-Skill.cmd**를 실행하는 방법도 있습니다. 스킬 없이 보려면 **SidePad.exe**를 실행하고 PC에서 [로컬 화면](http://127.0.0.1:18792/)을 여세요.
+- [Windows용 ZIP](https://github.com/1st0Groom/SidePad/releases/tag/v0.2.1)을 직접 받아 압축을 풀고 **Setup-Skill.cmd**를 실행하는 방법도 있습니다. 스킬 없이 보려면 **SidePad.exe**를 실행하고 PC에서 [로컬 화면](http://127.0.0.1:18792/)을 여세요.
 
 </details>
 
