@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 python_bin=${PYTHON:-python3}
-options=()
+options=(-DCMAKE_BUILD_TYPE=Release)
 case "$(uname -s)" in
     Darwin)
         platform=macos
@@ -32,7 +32,7 @@ else
     build/venv/bin/python -m pip install --only-binary=:all: 'cmake>=3.16,<5'
     cmake_bin=build/venv/bin/cmake
 fi
-"$cmake_bin" -S native -B "build/$platform" -DCMAKE_BUILD_TYPE=Release ${options[@]+"${options[@]}"}
+"$cmake_bin" -S native -B "build/$platform" "${options[@]}"
 "$cmake_bin" --build "build/$platform" --parallel 4
 build/venv/bin/python -c 'import av, ctypes, sys; ctypes.CDLL(sys.argv[1]); av.CodecContext.create("h264", "r"); av.CodecContext.create("mjpeg", "w")' "./build/$platform/$library"
 echo "SidePad 설치 완료. ./sidepad 로 실행하세요."

@@ -2,12 +2,13 @@ name: SidePad receiver
 on:
   workflow_dispatch:
   push:
-    branches: [main, codex/macos-sidepad]
+    branches: [main]
     paths:
       - 'native/**'
       - 'mirror.*'
       - 'sidepad'
       - 'setup-*.sh'
+      - 'docs/sidepad.png'
       - 'launch_posix.py'
       - 'test_posix.py'
       - '.github/workflows/receiver.yml'
@@ -37,3 +38,10 @@ jobs:
           encoder=$(build/venv/bin/python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')
           ln -s "$encoder" build/venv/bin/ffmpeg
           PATH="$PWD/build/venv/bin:$PATH" build/venv/bin/python test_posix.py
+      - name: Verify background startup, reuse and quit
+        run: |
+          export HOME="$RUNNER_TEMP/sidepad-home"
+          export XDG_STATE_HOME="$HOME/.local/state"
+          ./sidepad --lan 127.0.0.1
+          ./sidepad --lan 127.0.0.1
+          curl --fail --silent --show-error -X POST -H 'X-SidePad: 1' -H 'Origin: http://127.0.0.1:18792' http://127.0.0.1:18792/quit

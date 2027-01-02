@@ -1,14 +1,14 @@
 ---
 name: sidepad
-description: Windows 또는 Linux에서 SidePad AirPlay 수신기를 켜고 ChatGPT Work 오른쪽 내장 브라우저에서 iPad 화면을 열거나 확인한다. “사이드패드 켜줘”, “사이드패드 열어줘”, “SidePad 실행”, “아이패드 화면 띄워줘”에 사용한다. SidePad가 열려 있을 때 “필기 확인해봐” 같은 현재 화면 확인 요청에도 사용한다. 일반적인 앱 설명이나 첨부 파일만 검토하는 요청에는 적용하지 않는다.
+description: Windows, Linux 또는 macOS에서 SidePad AirPlay 수신기를 켜고 ChatGPT Work 오른쪽 내장 브라우저에서 iPad 화면을 열거나 확인한다. “사이드패드 켜줘”, “사이드패드 열어줘”, “SidePad 실행”, “아이패드 화면 띄워줘”에 사용한다. SidePad가 열려 있을 때 “필기 확인해봐” 같은 현재 화면 확인 요청에도 사용한다. 일반적인 앱 설명이나 첨부 파일만 검토하는 요청에는 적용하지 않는다.
 ---
 
 # SidePad
 
-## Linux 설치 및 실행
+## Linux 및 macOS 설치와 실행
 
-1. Linux에서는 이 스킬 폴더의 실제 경로를 따라 두 단계 위로 올라가 SidePad 저장소를 찾는다. 저장소 없이 스킬만 설치됐다면 사용자에게 받은 SidePad 저장소에서 전체 소스를 준비한다. 저장소 루트에 setup-linux.sh와 sidepad가 모두 있는지 확인한다.
-2. 최초 설치 시 저장소 루트에서 `./setup-linux.sh`를 실행한다. C++17 컴파일러, make, OpenSSL 개발 헤더와 Python venv가 필요하다. 일반 실행은 `./sidepad`를 사용한다. 호스트 네트워크가 필요하면 이 실행 명령에 대해서만 승인을 요청한다.
+1. Linux와 macOS에서는 이 스킬 폴더의 실제 경로를 따라 두 단계 위로 올라가 SidePad 저장소를 찾는다. 저장소 없이 스킬만 설치됐다면 사용자에게 받은 SidePad 저장소에서 전체 소스를 준비한다. 저장소 루트에 setup-posix.sh와 sidepad가 모두 있는지 확인한다.
+2. 최초 설치 시 저장소 루트에서 `./setup-posix.sh`를 실행한다. C++17 컴파일러, make, OpenSSL 개발 헤더와 Python 3.12 이상의 venv가 필요하다. Mac에서는 저장소 README의 macOS 절에 따라 Homebrew의 Python 3.13과 OpenSSL 3을 사용한다. 일반 실행은 `./sidepad`를 사용한다. 호스트 네트워크가 필요하면 이 실행 명령에 대해서만 승인을 요청한다.
 3. 실행 준비가 확인되면 아래 공통 화면 열기 단계를 따른다.
 
 ## Windows 설치 및 실행
