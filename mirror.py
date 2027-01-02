@@ -1,5 +1,6 @@
 """SidePad. The AirPlay receiver and HTTP server share one process."""
 import ctypes
+from fractions import Fraction
 import json
 import os
 import signal
@@ -35,26 +36,38 @@ pin = ''
 expiry = 0
 connected = False
 last = 0
+last_packet = 0
+decoded = 0
+decode_errors = 0
+encode_errors = 0
+pending = None
+available = threading.Condition(lock)
 closing = threading.Event()
 Callback = ctypes.CFUNCTYPE(None,ctypes.c_int,ctypes.c_void_p,ctypes.c_int)
 
 
 def ingest(kind,data):
-    global generation,image,pin,expiry,connected,last
-    with lock:
-        if kind in (0,1):
-            if not data or len(data)>12000000:
+    global generation,image,pin,expiry,connected,last,last_packet,pending
+    global decoded,decode_errors,encode_errors
+    if kind in (0,1):
+        if not data or len(data)>12000000:
+            return
+        with lock:
+            epoch=generation
+            last_packet=time.monotonic()
+        # Interframes need earlier packets, including the original codec headers.
+        # Backpressure the TCP reader without holding the session lock.
+        while not closing.is_set():
+            try:
+                packets.put((epoch,kind,data),timeout=.1)
                 return
-            if packets.full():
-                # Rebuild decoder on the next keyframe instead of accumulating delay.
-                generation+=1
-                while not packets.empty():
-                    try:
-                        packets.get_nowait()
-                    except queue.Empty:
-                        break
-            packets.put_nowait((generation,kind,data))
-        elif kind==2:
+            except queue.Full:
+                with lock:
+                    if epoch!=generation:
+                        return
+        return
+    with lock:
+        if kind==2:
             value=data.decode('ascii','ignore')
             if value.isdigit() and len(value)<=8:
                 pin=value
@@ -63,7 +76,9 @@ def ingest(kind,data):
             generation+=1
             image=b''
             pin=''
-            last=0
+            last=last_packet=0
+            decoded=decode_errors=encode_errors=0
+            pending=None
             connected=False
         elif kind==4:
             connected=True
@@ -76,49 +91,106 @@ def receive(kind,ptr,n):
 
 
 def decode():
-    global image,sequence,pin,last
-    current=None
-    while not closing.is_set():
-        try:
-            epoch,codec,raw=packets.get(timeout=.4)
-        except queue.Empty:
-            if current and current[0]!=generation:
-                current=decoder=encoder=None
-            continue
-        if epoch!=generation:
-            continue
-        try:
-            if current!=(epoch,codec):
-                decoder=av.CodecContext.create('hevc' if codec else 'h264','r')
-                decoder.thread_count=1
-                current=(epoch,codec)
-                encoder=None
-            for frame in decoder.decode(av.Packet(raw)):
-                if frame.width*frame.height>10000000:
-                    continue
-                if not encoder or (frame.width,frame.height)!=(encoder.width,encoder.height):
-                    from fractions import Fraction
-                    encoder=av.CodecContext.create('mjpeg','w')
-                    encoder.width,encoder.height=frame.width,frame.height
-                    encoder.pix_fmt='yuvj444p'
-                    encoder.time_base=Fraction(1,30)
-                    encoder.qmin=2
-                    encoder.qmax=4
-                    encoder.thread_count=3
-                frame=frame.reformat(format='yuvj444p')
-                frame.pts=None
-                for jpg in encoder.encode(frame):
-                    with lock:
+    global decoded,decode_errors,pending
+    decoder=current=None
+    renderer=threading.Thread(target=render,daemon=True)
+    renderer.start()
+    try:
+        while not closing.is_set():
+            try:
+                epoch,codec,raw=packets.get(timeout=.4)
+            except queue.Empty:
+                if current and current[0]!=generation:
+                    current=decoder=None
+                continue
+            if epoch!=generation:
+                continue
+            try:
+                if current!=(epoch,codec):
+                    decoder=av.CodecContext.create('hevc' if codec else 'h264','r')
+                    decoder.thread_count=1
+                    current=(epoch,codec)
+                for frame in decoder.decode(av.Packet(raw)):
+                    if frame.width*frame.height>10000000:
+                        continue
+                    # A decoded picture is independent for display. Keep only
+                    # the newest one while the JPEG encoder is busy.
+                    with available:
                         if epoch==generation:
-                            image=bytes(jpg)
-                            sequence+=1
-                            last=time.monotonic()
-                            pin=''
-        except av.error.InvalidDataError:
-            continue
-        except Exception as e:
-            print('Decoder:',type(e).__name__,str(e)[:120],flush=True)
-            current=None
+                            decoded+=1
+                            pending=(epoch,frame)
+                            available.notify()
+            except Exception as exc:
+                with lock:
+                    if epoch==generation:
+                        decode_errors+=1
+                        if decode_errors==1:
+                            print('Decoder:',type(exc).__name__,flush=True)
+    finally:
+        with available:
+            available.notify_all()
+        renderer.join(1)
+
+
+def render():
+    global image,sequence,pin,last,pending,encode_errors
+    encoder=None
+    config=None
+    while not closing.is_set():
+        with available:
+            available.wait_for(lambda: pending is not None or closing.is_set(),timeout=.4)
+            if pending is None or closing.is_set():
+                if config and config[0]!=generation:
+                    encoder=config=None
+                continue
+            (epoch,frame),pending=pending,None
+        try:
+            if config!=(epoch,frame.width,frame.height):
+                encoder=av.CodecContext.create('mjpeg','w')
+                encoder.width,encoder.height=frame.width,frame.height
+                encoder.pix_fmt='yuvj444p'
+                encoder.time_base=Fraction(1,30)
+                encoder.qmin=2
+                encoder.qmax=4
+                encoder.thread_count=3
+                config=(epoch,frame.width,frame.height)
+            frame=frame.reformat(format='yuvj444p')
+            frame.pts=None
+            for jpg in encoder.encode(frame):
+                with lock:
+                    if epoch==generation:
+                        image=bytes(jpg)
+                        sequence+=1
+                        last=time.monotonic()
+                        pin=''
+        except Exception as exc:
+            # An output conversion failure must never reset the video decoder.
+            encoder=config=None
+            with lock:
+                if epoch==generation:
+                    encode_errors+=1
+                    if encode_errors==1:
+                        print('Encoder:',type(exc).__name__,flush=True)
+        finally:
+            frame=None
+
+
+def video_status():
+    # Called under lock. An unchanged screen can legitimately stop sending video.
+    now=time.monotonic()
+    age=round(now-last,1) if last else None
+    packet_age=round(now-last_packet,1) if last_packet else None
+    if age is not None and age<=4:
+        state='live'
+    elif packet_age is not None and packet_age<=4 and (image or decode_errors or encode_errors):
+        state='stalled'
+    elif image:
+        state='idle'
+    else:
+        state='waiting'
+    return dict(connected=connected,state=state,age=age,packet_age=packet_age,
+                sequence=sequence,decoded=decoded,decode_errors=decode_errors,
+                encode_errors=encode_errors)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -154,13 +226,16 @@ class Handler(BaseHTTPRequestHandler):
         if not self.authorized():
             return self.reply(403)
         if self.path=='/health':
-            return self.reply(200,json.dumps(dict(app='SidePad',ready=not closing.is_set(),
-                streaming=bool(image),version='0.2.0')).encode())
+            with lock:
+                status=video_status()
+            status.update(app='SidePad',ready=not closing.is_set(),
+                          streaming=status['state']=='live',version='0.2.0')
+            return self.reply(200,json.dumps(status).encode())
         if self.path.startswith('/frame?'):
             with lock:
                 seq,jpg=sequence,image
-                now=time.monotonic()
-                status=dict(connected=connected,pin='' if jpg else SESSION_CODE,age=round(now-last,1) if last else None)
+                status=video_status()
+                status['pin']='' if jpg else SESSION_CODE
             if jpg and self.path!='/frame?'+str(seq):
                 return self.reply(200,jpg,'image/jpeg',seq)
             return self.reply(200,json.dumps(status).encode())

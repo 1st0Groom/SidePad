@@ -5,6 +5,9 @@
 body{margin:0;background:#0a101b;color:#eef5ff;font:15px/1.65 system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;word-break:keep-all}
 aside{position:fixed;right:12px;top:12px;display:flex;align-items:center;gap:6px;opacity:0;pointer-events:none;transition:opacity .15s}
 aside.active,aside:has(:focus-visible){opacity:1;pointer-events:auto}
+aside.warning{opacity:1}
+aside.warning:not(.active):not(:has(:focus-visible)) button{display:none}
+aside.warning small{color:#ffda94}
 aside small{background:#121c2cee;padding:5px 9px;border-radius:8px}
 small{color:#8bedd0;font-size:13px}button{background:#1e3048;color:#dbeaff;border:1px solid #2d4159;border-radius:9px;padding:7px 12px;cursor:pointer}
 main{position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;text-align:center}
@@ -40,6 +43,7 @@ function fit(){
 new ResizeObserver(fit).observe(main)
 $('rotate').onclick=()=>{angle=(angle-90)%360;fit()}
 function clear(){
+ $('tools').classList.remove('warning')
  img.hidden=true;img.removeAttribute('src');$('rotate').hidden=true;$('wait').hidden=false
  URL.revokeObjectURL(url);url='';seq=0;$('pin').textContent=''
 }
@@ -59,10 +63,14 @@ async function poll(){
  const next=URL.createObjectURL(await r.blob())
  img.src=next;await img.decode();URL.revokeObjectURL(url);url=next;seq=r.headers.get('X-Frame')
  $('wait').hidden=true;img.hidden=false;$('rotate').hidden=false;$('pin').textContent='';fit()
+ $('tools').classList.remove('warning')
  $('state').textContent='미러링 중'
  }else{
  const s=await r.json()
- if(s.age===null||s.pin){
+ $('tools').classList.toggle('warning',s.state==='stalled')
+ if(s.state==='stalled'){
+ $('state').textContent='영상 처리 지연 · 계속 멈춰 있으면 iPad에서 미러링을 다시 연결하세요.'
+ }else if(s.age===null||s.pin){
  clear()
  if(s.pin){
  $('pin').textContent=s.pin;$('state').textContent=s.connected?'연결 중':'수신 대기';status('SidePad 암호','iPad 제어 센터 → 화면 미러링 → SidePad','암호를 요청하면 위 네 자리를 입력하세요.')
@@ -70,7 +78,7 @@ async function poll(){
  $('state').textContent=s.connected?'기기 연결 중':'수신 대기'
  status('iPad 화면 미러링','iPad 제어 센터 → 화면 미러링 → SidePad','PC와 같은 공유기의 Wi-Fi에 연결해 주세요.')
  }
- }else if(s.age>4)$('state').textContent='화면 갱신 대기 · '+Math.floor(s.age)+'초'
+ }else if(s.age>4)$('state').textContent='마지막 화면 수신 · '+Math.floor(s.age)+'초 전'
  }
  }catch{if(!end){clear();$('state').textContent='재연결 중';status('수신기를 찾는 중','PC에서 SidePad를 실행하세요.')}}
  if(!end)setTimeout(poll,seq?22:350)
