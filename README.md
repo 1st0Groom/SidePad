@@ -6,7 +6,11 @@
 
 **iPad에 쓰고, ChatGPT에 바로 물어보세요.**
 
-[시작하기](#시작하기)　·　[활용 예시](#이렇게-활용해-보세요)　·　[스킬 열기](https://github.com/1st0Groom/SidePad/tree/main/skills/sidepad)
+**Windows · macOS · Linux에서 사용할 수 있어요.**
+
+[Windows 설치](#windows)　·　[Mac 설치](#macos)　·　[Linux 설치](#linux)
+
+[활용 예시](#이렇게-활용해-보세요)　·　[스킬 열기](https://github.com/1st0Groom/SidePad/tree/main/skills/sidepad)
 
 </div>
 
@@ -16,7 +20,7 @@
 
 **“기댓값이 1,550원으로 나왔어. 내가 확률을 제대로 곱했는지 봐줘.”**
 
-**SidePad**는 iPad 화면을 Windows, Linux, macOS에서 ChatGPT Work 대화 옆에 실시간으로 띄워 줍니다. 왼쪽에서 받은 문제를 오른쪽 Goodnotes에서 풀고, 그대로 질문하세요. ChatGPT가 요청한 시점의 화면을 보고 답합니다.
+**SidePad**는 iPad 화면을 컴퓨터의 ChatGPT Work 대화 옆에 실시간으로 띄워 줍니다. 왼쪽에서 받은 문제를 오른쪽 Goodnotes에서 풀고, 그대로 질문하세요. ChatGPT가 요청한 시점의 화면을 보고 답합니다.
 
 답변을 읽고, iPad에서 한 줄을 고치고, **“이제 맞아?”**라고 이어서 물어보세요. 새 이미지를 준비할 필요가 없습니다.
 
@@ -63,6 +67,14 @@ Goodnotes에 문제와 풀이를 함께 띄워 두세요. 먼저 힌트만 받�
 
 ## 시작하기
 
+iPad와 컴퓨터를 같은 공유기에 연결하세요. iPad에서는 내장 **화면 미러링** 기능을 사용합니다.
+
+| 운영체제 | 설치 방법 |
+| --- | --- |
+| [Windows 10/11 x64](#windows) | ChatGPT Work에서 스킬을 설치하거나 Windows용 ZIP을 실행하세요. |
+| [macOS · Apple Silicon 및 Intel](#macos) | Homebrew로 필요한 도구를 설치한 뒤 터미널에서 수신기를 빌드하세요. |
+| [Linux · Ubuntu 및 Debian](#linux) | Python 3.12 이상 환경에서 설치 스크립트를 실행하세요. |
+
 ### macOS
 
 Apple Silicon은 macOS 14 이상, Intel은 macOS 11 이상용 PyAV 패키지를 사용합니다. [Homebrew](https://brew.sh/)와 Xcode 명령줄 도구가 설치된 Mac에서 터미널을 열고 다음 명령을 실행하세요. 명령줄 도구가 필요하면 `xcode-select --install`로 먼저 설치하세요.
@@ -79,12 +91,14 @@ PYTHON="$(brew --prefix python@3.13)/bin/python3.13" ./setup-posix.sh
 
 ### Linux
 
-Ubuntu 또는 Debian에서 저장소의 루트 폴더를 열고 아래 명령을 실행하세요. Python 3.12 이상과 PyAV 19.1.0 휠을 사용할 수 있는 환경이 필요합니다.
+Ubuntu 또는 Debian에서 터미널을 열고 아래 명령을 실행하세요. Python 3.12 이상과 PyAV 19.1.0 휠을 사용할 수 있는 환경이 필요합니다.
 
 ```bash
-sudo apt install build-essential libssl-dev python3-venv cmake
+sudo apt install git build-essential libssl-dev python3-venv cmake xdg-utils
+git clone https://github.com/1st0Groom/SidePad.git
+cd SidePad
 ./setup-linux.sh
-./sidepad
+./sidepad --open
 ```
 
 ### macOS와 Linux에서 연결하기
@@ -157,6 +171,7 @@ iPad에는 별도 앱을 설치할 필요가 없습니다. Linux와 macOS에서�
 
 - 새 대화에서 **$sidepad 사이드패드 켜줘**라고 요청하세요. Windows 실행 또는 방화벽 승인이 필요할 수 있습니다.
 - iPad 목록에 SidePad가 없으면 PC와 같은 공유기에 연결됐는지 확인하세요. 게스트 Wi-Fi에서는 기기 검색이 제한될 수 있습니다.
+- **Linux에서 SidePad를 선택한 뒤 암호 입력 전에 연결이 끊기면** 방화벽에서 TCP 7000 연결을 차단했는지 확인하세요. SidePad의 기본 수신 포트는 TCP 7000·7100과 UDP 6000·6001·7011입니다. 예외가 필요하면 사용 중인 네트워크에서 iPad의 IP 주소에만 허용하세요. IP 주소가 바뀌면 규칙도 갱신해야 합니다.
 - [Windows용 ZIP](https://github.com/1st0Groom/SidePad/releases/tag/v0.2.0)을 직접 받아 압축을 풀고 **Setup-Skill.cmd**를 실행하는 방법도 있습니다. 스킬 없이 보려면 **SidePad.exe**를 실행하고 PC에서 [로컬 화면](http://127.0.0.1:18792/)을 여세요.
 
 </details>
@@ -172,6 +187,6 @@ PC 영상 위에서 마우스를 움직이면 회전과 종료 버튼이 나타�
 
 **사용 전 참고**　현재 Windows 버전은 코드 서명 전 테스트 빌드입니다. 신뢰하는 개인 네트워크에서만 사용하세요. 웹 화면은 PC 로컬 주소에서 열리며 같은 PC의 다른 프로그램도 접근할 수 있습니다.
 
-[스킬](skills/sidepad) · [다운로드](https://github.com/1st0Groom/SidePad/releases) · [문제 제보](https://github.com/1st0Groom/SidePad/issues) · [빌드 안내](portable/BUILD.md) · [라이선스](LICENSE) · [제3자 고지](licenses/)
+[스킬](skills/sidepad) · [Windows 다운로드](https://github.com/1st0Groom/SidePad/releases) · [문제 제보](https://github.com/1st0Groom/SidePad/issues) · [Windows 빌드 안내](portable/BUILD.md) · [라이선스](LICENSE) · [제3자 고지](licenses/)
 
 SidePad는 [AirScreen](https://github.com/donerfolk/airscreen)의 UxPlay 기반 수신 코드를 활용한 독립 프로젝트입니다. Apple 또는 OpenAI의 공식 제품이 아닙니다.
