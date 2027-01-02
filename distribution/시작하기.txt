@@ -1,4 +1,4 @@
-﻿SidePad 0.2.0  |  Windows 10/11 x64
+﻿SidePad 0.2.1  |  Windows 10/11 x64
 
 처음 한 번
 1. ZIP을 원하는 폴더에 완전히 풀고 그 자리에 둡니다.

@@ -229,7 +229,7 @@ class Handler(BaseHTTPRequestHandler):
             with lock:
                 status=video_status()
             status.update(app='SidePad',ready=not closing.is_set(),
-                          streaming=status['state']=='live',version='0.2.0')
+                          streaming=status['state']=='live',version='0.2.1')
             return self.reply(200,json.dumps(status).encode())
         if self.path.startswith('/frame?'):
             with lock:

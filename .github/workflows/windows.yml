@@ -1,0 +1,73 @@
+name: SidePad Windows portable
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/windows.yml'
+      - 'Build-Portable.cmd'
+      - 'portable/**'
+      - 'distribution/**'
+      - 'native/**'
+      - 'mirror.*'
+      - 'test_mirror.py'
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13.7'
+          architecture: x64
+      - name: Prepare pinned Windows dependencies
+        run: |
+          python -m pip install --target packages --only-binary=:all: av==19.1.0 zstandard==0.26.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: imageio-ffmpeg==0.6.0 Pillow
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $encoder = python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())'
+          Copy-Item -LiteralPath $encoder -Destination "$env:RUNNER_TEMP\ffmpeg.exe"
+          $env:RUNNER_TEMP >> $env:GITHUB_PATH
+          Invoke-WebRequest -Uri 'https://conda.anaconda.org/conda-forge/win-64/openssl-3.5.10-hcddeb53_0.conda' -OutFile ssl.conda
+          if ((Get-FileHash ssl.conda -Algorithm SHA256).Hash -ne '9573f874b2873e225e42fff83afa3c37dadab6d4cdf7b511385dbcaef3248d61') {
+            throw 'OpenSSL package checksum mismatch'
+          }
+          @'
+          import sys, tarfile, zipfile
+          sys.path.insert(0, 'packages')
+          import zstandard
+          with zipfile.ZipFile('ssl.conda') as pkg:
+              payload = next(n for n in pkg.namelist() if n.startswith('pkg-'))
+              with zstandard.ZstdDecompressor().stream_reader(pkg.open(payload)) as reader:
+                  with tarfile.open(fileobj=reader, mode='r|') as archive:
+                      archive.extractall('deps', filter='data')
+          '@ | python -
+      - name: Test burst handling and reconnect
+        run: python test_mirror.py
+      - name: Build portable executable
+        shell: cmd
+        run: call Build-Portable.cmd
+      - name: Verify embedded receiver and package release
+        run: |
+          $proc = Start-Process .\distribution\SidePad.exe -ArgumentList '--self-test' -Wait -PassThru
+          if ($proc.ExitCode -ne 0) {
+            Get-Content "$env:LOCALAPPDATA\SidePad\startup-error.txt" -ErrorAction SilentlyContinue
+            throw 'SidePad executable self-test failed'
+          }
+          if (!(Select-String -Path "$env:LOCALAPPDATA\SidePad\self-test.txt" -Pattern '^OK ' -Quiet)) {
+            throw 'SidePad self-test did not finish'
+          }
+          python portable/package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SidePad-Windows-x64
+          path: SidePad-*-Windows-x64.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
